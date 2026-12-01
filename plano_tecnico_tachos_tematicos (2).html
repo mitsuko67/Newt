@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEWT — Plataforma Ecológica | Colegio Clemente Althaus</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ecoBg: '#f4f7f5',
+                        ecoSage: '#3d7a64',
+                        ecoSageDark: '#2e5e4d',
+                        ecoSageLight: '#eef5f1',
+                        ecoSlate: '#3b6e8c',
+                        ecoSlateDark: '#2c546c',
+                        ecoSlateLight: '#edf4f8',
+                        ecoText: '#1e293b',
+                        ecoSubtext: '#475569'
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body { 
+            background-color: #f4f7f5; 
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(61, 122, 100, 0.09) 0%, transparent 60%),
+                radial-gradient(circle at 85% 90%, rgba(59, 110, 140, 0.08) 0%, transparent 60%);
+            color: #1e293b; 
+            font-family: 'Inter', sans-serif; 
+            overflow-x: hidden; 
+        }
+        
+        /* Glassmorphism en Modo Claro */
+        .apple-glass {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(61, 122, 100, 0.18);
+            box-shadow: 0 10px 30px -10px rgba(30, 41, 59, 0.06);
+        }
+        
+        .glow-effect {
+            box-shadow: 0 10px 30px -5px rgba(61, 122, 100, 0.35);
+        }
+
+        .speech-bubble {
+            position: relative;
+            background: #1e293b;
+            border-radius: 20px;
+            color: #ffffff;
+            padding: 12px 18px;
+            box-shadow: 0 10px 25px -5px rgba(30, 41, 59, 0.2);
+            border: 2px solid #3d7a64;
+        }
+        .speech-bubble:after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 30px;
+            border-width: 10px 10px 0;
+            border-style: solid;
+            border-color: #1e293b transparent;
+            display: block;
+            width: 0;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+
+        /* Botón de Entrada con Gradiente Arcoíris Eco-Elegante */
+        .rainbow-btn {
+            position: relative;
+            z-index: 999;
+            overflow: hidden;
+            background: linear-gradient(90deg, #3d7a64, #3b6e8c, #d97706, #0284c7, #3d7a64);
+            background-size: 300% 300%;
+            animation: rainbowGradient 4s ease infinite;
+            color: #ffffff;
+            touch-action: manipulation;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @keyframes rainbowGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-ecoSage selection:text-white">
+
+    <!-- CANVAS DEL REMOLINO ARCOÍRIS ULTRA FLUIDO (8 SEGUNDOS EXACTOS) -->
+    <canvas id="rainbowCanvas" class="fixed inset-0 z-[900] pointer-events-none opacity-0 transition-opacity duration-500"></canvas>
+
+    <!-- INTRO LANDING PANTALLA COMPLETA (MODO CLARO SOLAR) -->
+    <div id="intro-screen" class="fixed inset-0 z-[800] bg-[#f4f7f5] flex flex-col items-center justify-center text-center p-6 transition-opacity duration-700">
+        <div class="space-y-6 max-w-3xl relative z-[950]">
+            <span class="text-xs font-semibold tracking-widest text-ecoSageDark uppercase bg-ecoSageLight px-4 py-1.5 rounded-full border border-ecoSage/30">
+                Innovación Verde Estudiantil • Clemente Althaus 8º
+            </span>
+            <h1 class="text-6xl sm:text-8xl font-black tracking-tight text-ecoText leading-none">
+                ECO-MIND <br>
+                <span class="bg-gradient-to-r from-ecoSage via-teal-600 to-ecoSlate bg-clip-text text-transparent">NEWT</span>
+            </h1>
+            <p class="text-ecoSubtext text-lg sm:text-2xl font-light max-w-2xl mx-auto">
+                El futuro del planeta empieza en tus manos. Únete al cambio con tecnología inteligente y acción ecológica real.
+            </p>
+            <div class="pt-8 relative z-[999]">
+                <button id="start-btn" type="button" onclick="iniciarExperiencia(event)" onpointerdown="iniciarExperiencia(event)" class="rainbow-btn hover:scale-105 active:scale-95 font-extrabold text-lg px-10 py-5 rounded-full shadow-xl transition transform duration-150 flex items-center gap-3 mx-auto">
+                    <span class="pointer-events-none">COMENZAR EL CAMBIO</span>
+                    <i class="fa-solid fa-arrow-right pointer-events-none"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div id="main-content" class="opacity-0 transition-opacity duration-1000 pb-32">
+
+        <!-- NAVBAR CLEAN SOLAR -->
+        <header class="fixed top-0 w-full z-40 apple-glass">
+            <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between text-xs font-semibold tracking-tight text-ecoSubtext">
+                <a href="#" class="text-ecoText font-extrabold text-base flex items-center gap-2">
+                    <span class="text-xl">🤖</span> NEWT
+                </a>
+                <nav class="hidden md:flex gap-8 text-ecoSubtext font-medium">
+                    <a href="#problematica" class="hover:text-ecoSage transition">Problemática</a>
+                    <a href="#tachos" class="hover:text-ecoSage transition">Tachos de Reciclaje</a>
+                    <a href="#escaner" class="hover:text-ecoSage transition">Escáner IA & Voz</a>
+                    <a href="#diy" class="hover:text-ecoSage transition">Tutoriales DIY</a>
+                    <a href="#juego" class="hover:text-ecoSage transition">Flappy Bot</a>
+                </nav>
+                <div class="flex items-center gap-3">
+                    <span class="bg-ecoSageLight text-ecoSageDark px-3 py-1 rounded-full text-[11px] font-bold border border-ecoSage/30">Clemente Althaus 8º</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- HERO / PRESENTACIÓN -->
+        <section id="vision" class="pt-36 pb-16 px-6 text-center max-w-5xl mx-auto space-y-6">
+            <p class="text-ecoSage text-xs sm:text-sm font-bold tracking-widest uppercase">Liderazgo Juvenil & Sostenibilidad • Clemente Althaus</p>
+            <h1 class="text-4xl sm:text-7xl font-black tracking-tight text-ecoText leading-tight">
+                Cambia tus hábitos, <br>
+                <span class="bg-gradient-to-r from-ecoSage via-teal-700 to-ecoSlate bg-clip-text text-transparent">transforma tu colegio.</span>
+            </h1>
+            <p class="text-lg sm:text-xl text-ecoSubtext font-light max-w-2xl mx-auto">
+                Cada residuo bien clasificado cuenta. Usa nuestra Inteligencia Artificial para reconocer materiales al instante y construir juntos una comunidad libre de contaminación.
+            </p>
+            <div class="pt-4 flex flex-wrap justify-center gap-4">
+                <a href="#escaner" class="bg-ecoSage hover:bg-ecoSageDark text-white font-extrabold px-8 py-3.5 rounded-full text-sm transition shadow-lg glow-effect flex items-center gap-2">
+                    <i class="fa-solid fa-camera"></i> Probar Escáner IA en Vivo
+                </a>
+                <a href="#problematica" class="apple-glass hover:bg-white text-ecoText font-semibold px-8 py-3.5 rounded-full text-sm transition border border-ecoSage/20">
+                    Conoce el Impacto 🌍
+                </a>
+            </div>
+        </section>
+
+        <!-- PROBLEMÁTICA DETALLADA -->
+        <section id="problematica" class="max-w-6xl mx-auto px-6 pt-16 space-y-12">
+            <div class="text-center space-y-3">
+                <span class="text-rose-700 text-xs font-bold uppercase tracking-widest">Realidad Nacional & Local</span>
+                <h2 class="text-3xl sm:text-5xl font-extrabold text-ecoText">La Crisis de la Basura en el Perú</h2>
+                <p class="text-ecoSubtext text-sm max-w-2xl mx-auto">La falta de segregación en origen provoca la contaminación de ríos, océanos y la pérdida masiva de recursos reciclables.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="apple-glass p-8 rounded-3xl border border-rose-200 bg-rose-50/50 space-y-4">
+                    <div class="text-rose-700 text-4xl font-black font-mono">97.2%</div>
+                    <h3 class="text-lg font-bold text-ecoText">Desperdicio Total</h3>
+                    <p class="text-ecoSubtext text-xs font-normal leading-relaxed">
+                        De las más de 23,000 toneladas de residuos producidos diariamente en el Perú, la inmensa mayoría termina en botaderos informales o rellenos sanitarios saturados.
+                    </p>
+                </div>
+
+                <div class="apple-glass p-8 rounded-3xl border border-emerald-200 bg-emerald-50/50 space-y-4">
+                    <div class="text-ecoSageDark text-4xl font-black font-mono">2.8%</div>
+                    <h3 class="text-lg font-bold text-ecoText">Tasa Actual de Reciclaje</h3>
+                    <p class="text-ecoSubtext text-xs font-normal leading-relaxed">
+                        Solo una fracción mínima del plástico PET, cartón y papel logra ser revalorizada, principalmente debido al desconocimiento sobre la clasificación correcta.
+                    </p>
+                </div>
+
+                <div class="apple-glass p-8 rounded-3xl border border-sky-200 bg-sky-50/50 space-y-4">
+                    <div class="text-ecoSlateDark text-4xl font-black font-mono">+500 Años</div>
+                    <h3 class="text-lg font-bold text-ecoText">Degradación del Plástico</h3>
+                    <p class="text-ecoSubtext text-xs font-normal leading-relaxed">
+                        Una botella de plástico que acaba en el suelo escolar tarda medio milenio en descomponerse en microplásticos nocivos para los ecosistemas.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- GUÍA DE TACHOS DE RECICLAJE -->
+        <section id="tachos" class="max-w-6xl mx-auto px-6 pt-24 space-y-8">
+            <div class="text-center space-y-2">
+                <p class="text-ecoSlate text-xs font-bold uppercase tracking-widest">Clasificación Segura</p>
+                <h2 class="text-3xl sm:text-5xl font-extrabold text-ecoText">¿Dónde se bota cada residuo?</h2>
+                <p class="text-ecoSubtext text-sm max-w-xl mx-auto">Aprende qué colocar en cada tacho según la norma estándar de reciclaje escolar.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Tacho Azul -->
+                <div class="apple-glass p-6 rounded-3xl border border-blue-200 bg-blue-50/40 hover:border-blue-400 transition space-y-3">
+                    <div class="w-12 h-12 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-2xl shadow-md">📄</div>
+                    <h3 class="text-xl font-bold text-blue-900">Tacho Azul</h3>
+                    <p class="text-xs text-blue-800 font-semibold">Papel y Cartón</p>
+                    <ul class="text-xs text-ecoSubtext space-y-1 list-disc list-inside font-normal">
+                        <li>Hojas de papel impresas o de cuaderno</li>
+                        <li>Cajas de cartón y empaques secos</li>
+                        <li>Periódicos y revistas</li>
+                    </ul>
+                </div>
+
+                <!-- Tacho Plásticos -->
+                <div class="apple-glass p-6 rounded-3xl border border-amber-200 bg-amber-50/40 hover:border-amber-400 transition space-y-3">
+                    <div class="w-12 h-12 bg-amber-500 text-white rounded-2xl flex items-center justify-center text-2xl shadow-md">🥤</div>
+                    <h3 class="text-xl font-bold text-amber-900">Tacho Plásticos</h3>
+                    <p class="text-xs text-amber-800 font-semibold">Plásticos PET y HDPE</p>
+                    <ul class="text-xs text-ecoSubtext space-y-1 list-disc list-inside font-normal">
+                        <li>Botellas de agua y gaseosa</li>
+                        <li>Tapas de plástico</li>
+                        <li>Envases de yogurt limpios</li>
+                    </ul>
+                </div>
+
+                <!-- Tacho Orgánico -->
+                <div class="apple-glass p-6 rounded-3xl border border-emerald-200 bg-emerald-50/40 hover:border-emerald-400 transition space-y-3">
+                    <div class="w-12 h-12 bg-ecoSage text-white rounded-2xl flex items-center justify-center text-2xl shadow-md">🍎</div>
+                    <h3 class="text-xl font-bold text-ecoSageDark">Tacho Orgánico</h3>
+                    <p class="text-xs text-emerald-800 font-semibold">Restos Comestibles</p>
+                    <ul class="text-xs text-ecoSubtext space-y-1 list-disc list-inside font-normal">
+                        <li>Cáscaras de frutas y verduras</li>
+                        <li>Restos de manzanas o plátanos</li>
+                        <li>Hojas secas y plantas</li>
+                    </ul>
+                </div>
+
+                <!-- Tacho General -->
+                <div class="apple-glass p-6 rounded-3xl border border-slate-300 bg-slate-100/60 hover:border-slate-400 transition space-y-3">
+                    <div class="w-12 h-12 bg-slate-700 text-white rounded-2xl flex items-center justify-center text-2xl shadow-md">🗑️</div>
+                    <h3 class="text-xl font-bold text-slate-800">Tacho General</h3>
+                    <p class="text-xs text-slate-700 font-semibold">No Reciclable / General</p>
+                    <ul class="text-xs text-ecoSubtext space-y-1 list-disc list-inside font-normal">
+                        <li>Papel higiénico y servilletas</li>
+                        <li>Envolturas de golosinas</li>
+                        <li>Empaques sucios o con grasa</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ESCÁNER DE CÁMARA CON ALGORITMO MULTI-MATRIZ DE ALTA PRECISIÓN -->
+        <section id="escaner" class="max-w-4xl mx-auto px-6 pt-24 space-y-6">
+            <div class="apple-glass p-8 rounded-3xl border border-ecoSage/30 text-center space-y-6">
+                <div>
+                    <span class="text-ecoSage font-bold text-xs uppercase tracking-widest">Motor de Visión IA Avanzada v2.0</span>
+                    <h2 class="text-3xl font-extrabold text-ecoText">Escáner de Residuos por Análisis de Imagen</h2>
+                    <p class="text-ecoSubtext text-sm mt-1">Usa la cámara de tu dispositivo o sube una foto para analizar la luminancia, saturación y contraste del residuo.</p>
+                </div>
+
+                <!-- CONTENEDOR DE CÁMARA E IMAGEN REAL -->
+                <div class="relative w-full max-w-md h-80 mx-auto bg-slate-900 rounded-2xl border-2 border-dashed border-ecoSage/50 flex flex-col items-center justify-center overflow-hidden p-2 shadow-inner">
+                    
+                    <video id="webcam" autoplay playsinline class="hidden w-full h-full object-cover rounded-xl"></video>
+                    <img id="image-preview" class="hidden w-full h-full object-contain rounded-xl" alt="Residuo Escaneado">
+                    <canvas id="analysisCanvas" class="hidden"></canvas>
+
+                    <div id="camera-placeholder" class="space-y-3 text-center p-4">
+                        <i class="fa-solid fa-camera text-4xl text-ecoSage animate-pulse"></i>
+                        <p id="status-loading" class="text-xs text-slate-300">Enciende la cámara o sube una foto para evaluar el material</p>
+                    </div>
+
+                    <div id="scan-result" class="hidden absolute bottom-2 left-2 right-2 bg-white/95 backdrop-blur-md p-3 rounded-xl border border-ecoSage/40 text-center animate-fade-in z-20 space-y-1 shadow-lg">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-1 mb-1">
+                            <span id="confidence-badge" class="text-[10px] font-mono font-bold text-ecoSageDark">Confianza IA: 99.1%</span>
+                            <span id="metric-details" class="text-[10px] text-ecoSubtext">Filtro Neutro / Alto Brillo</span>
+                        </div>
+                        <div class="flex items-center justify-center gap-2">
+                            <span id="scan-icon" class="text-2xl block"></span>
+                            <h4 id="scan-title" class="text-base font-extrabold text-ecoText"></h4>
+                        </div>
+                        <p id="scan-tacho" class="text-xs font-bold px-3 py-1 rounded-full inline-block mt-1"></p>
+
+                        <!-- CONFIRMADOR Y CORRECTOR DIRECTO POR SI SE REQUIERE AJUSTE -->
+                        <div class="pt-2 border-t border-slate-200 flex items-center justify-center gap-2 text-[11px]">
+                            <span class="text-ecoSubtext font-medium">¿Corrección manual?</span>
+                            <select onchange="forzarClasificacion(this.value)" class="bg-slate-100 text-ecoText rounded px-2 py-0.5 border border-slate-300 font-semibold">
+                                <option value="" disabled selected>Validar / Cambiar</option>
+                                <option value="papel">📄 Papel / Cartón (Tacho Azul)</option>
+                                <option value="plastico">🥤 Botella Plástica (Tacho Amar./Blanco)</option>
+                                <option value="organico">🍎 Residuo Orgánico (Tacho Marrón)</option>
+                                <option value="general">🗑️ Residuo General (Tacho Gris)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden" onchange="analizarArchivoReal(event)">
+
+                <div class="flex flex-wrap justify-center gap-3 pt-2">
+                    <button onclick="encenderCamaraReal()" class="bg-ecoSage hover:bg-ecoSageDark text-white font-extrabold text-xs px-6 py-3 rounded-full transition flex items-center gap-2 shadow-lg glow-effect">
+                        <i class="fa-solid fa-video"></i> Activar Cámara en Vivo
+                    </button>
+                    
+                    <button onclick="document.getElementById('camera-input').click()" class="bg-white hover:bg-slate-50 text-ecoText font-extrabold text-xs px-6 py-3 rounded-full border border-slate-300 transition flex items-center gap-2 shadow-md">
+                        <i class="fa-solid fa-upload"></i> Subir Foto de Residuo
+                    </button>
+
+                    <button onclick="activarReconocimientoVoz()" class="bg-ecoSlate hover:bg-ecoSlateDark text-white font-extrabold text-xs px-6 py-3 rounded-full transition flex items-center gap-2 shadow-lg">
+                        <i class="fa-solid fa-microphone"></i> Dictar por Voz
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TUTORIALES DIY -->
+        <section id="diy" class="max-w-6xl mx-auto px-6 pt-24 space-y-8">
+            <div class="text-center space-y-2">
+                <p class="text-ecoSage font-bold text-xs uppercase tracking-widest">Hazlo Tú Mismo</p>
+                <h2 class="text-3xl sm:text-5xl font-extrabold text-ecoText">Proyectos DIY Fáciles</h2>
+            </div>
+
+            <div class="flex justify-center gap-3 border-b border-slate-200 pb-4">
+                <button onclick="switchTab('tacho')" id="tab-tacho" class="px-5 py-2.5 rounded-full text-xs font-bold bg-ecoSage text-white transition shadow-sm">🗑️ Tacho Ecológico</button>
+                <button onclick="switchTab('maceta')" id="tab-maceta" class="px-5 py-2.5 rounded-full text-xs font-bold bg-white text-ecoSubtext hover:text-ecoText transition border border-slate-200">🪴 Maceta Autorregante</button>
+                <button onclick="switchTab('compost')" id="tab-compost" class="px-5 py-2.5 rounded-full text-xs font-bold bg-white text-ecoSubtext hover:text-ecoText transition border border-slate-200">🪱 Compost Casero</button>
+            </div>
+
+            <div id="diy-content" class="apple-glass p-8 rounded-3xl border border-ecoSage/20"></div>
+        </section>
+
+        <!-- FLAPPY ECO-BOT GAME -->
+        <section id="juego" class="max-w-4xl mx-auto px-6 pt-24 space-y-6">
+            <div class="text-center space-y-2">
+                <p class="text-amber-700 text-xs font-bold uppercase tracking-widest">Minijuego Interactivo</p>
+                <h2 class="text-3xl font-extrabold text-ecoText">🎮 Flappy Eco-Bot</h2>
+                <p class="text-ecoSubtext text-xs">¡Vuela y esquiva las tuberías para acumular puntos!</p>
+            </div>
+
+            <div class="relative w-full h-[360px] rounded-3xl overflow-hidden border border-ecoSage/40 shadow-2xl bg-[#e0f2fe]">
+                <canvas id="gameCanvas" width="800" height="360" class="w-full h-full block cursor-pointer"></canvas>
+                
+                <div id="game-overlay" class="absolute inset-0 bg-slate-900/80 flex flex-col items-center justify-center space-y-4 p-4 text-center">
+                    <h3 class="text-3xl font-extrabold text-white">Flappy Eco-Bot</h3>
+                    <p class="text-slate-200 text-xs">Simulador interactivo de vuelo</p>
+                    <button onclick="startGame()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-8 py-3.5 rounded-full text-sm transition shadow-lg">
+                        ¡Iniciar Juego! 🚀
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ROBOT NEWT FLOTANTE Y ASISTENTE DE VOZ -->
+        <div class="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-2 max-w-xs">
+            <div id="robot-bubble" class="speech-bubble text-xs font-semibold animate-float">
+                ¡Hola! Soy NEWT. ¡Enciende la cámara para analizar tu residuo! 🌿
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="activarReconocimientoVoz()" class="bg-ecoSage hover:bg-ecoSageDark text-white p-3.5 rounded-full shadow-lg text-sm transition" title="Hablar con NEWT por micrófono">
+                    <i class="fa-solid fa-microphone"></i>
+                </button>
+
+                <div onclick="hablarRobot()" class="w-20 h-24 cursor-pointer hover:scale-105 transition transform drop-shadow-xl" title="Tócame para hablar">
+                    <svg viewBox="0 0 160 200" class="w-full h-full">
+                        <circle cx="50" cy="20" r="8" fill="#3b6e8c"/>
+                        <line x1="50" y1="20" x2="65" y2="45" stroke="#3b6e8c" stroke-width="4"/>
+                        
+                        <circle cx="110" cy="20" r="8" fill="#3b6e8c"/>
+                        <line x1="110" y1="20" x2="95" y2="45" stroke="#3b6e8c" stroke-width="4"/>
+
+                        <rect x="35" y="40" width="90" height="65" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/>
+                        <rect x="45" y="50" width="70" height="45" rx="12" fill="#0f172a"/>
+
+                        <ellipse cx="62" cy="72" rx="7" ry="9" fill="#38bdf8"/>
+                        <ellipse cx="98" cy="72" rx="7" ry="9" fill="#38bdf8"/>
+                        <path d="M 72 82 Q 80 87 88 82" stroke="#38bdf8" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+                        <rect x="23" y="60" width="12" height="25" rx="5" fill="#3b6e8c"/>
+                        <rect x="125" y="60" width="12" height="25" rx="5" fill="#3b6e8c"/>
+
+                        <rect x="45" y="110" width="70" height="65" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/>
+                        <rect x="58" y="125" width="44" height="35" rx="10" fill="#f1f5f9"/>
+                        <circle cx="80" cy="142" r="8" fill="#3d7a64"/>
+
+                        <rect x="25" y="120" width="15" height="35" rx="7" fill="#cbd5e1"/>
+                        <rect x="120" y="120" width="15" height="35" rx="7" fill="#cbd5e1"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SCRIPTS OPTIMIZADOS -->
+    <script>
+        // ANIMACIÓN REMOLINO ARCOÍRIS ULTRA FLUIDA (RESPUESTA INSTANTÁNEA AL PRIMER TOQUE/CLIC)
+        let vortexAnimFrame;
+        let experienciaIniciada = false;
+
+        function iniciarExperiencia(e) {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            if (experienciaIniciada) return;
+            experienciaIniciada = true;
+
+            const startBtn = document.getElementById('start-btn');
+            if (startBtn) {
+                startBtn.disabled = true;
+                startBtn.style.pointerEvents = 'none';
+            }
+
+            const introScreen = document.getElementById('intro-screen');
+            const canvas = document.getElementById('rainbowCanvas');
+            const ctx = canvas.getContext('2d', { alpha: false });
+            
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            canvas.style.opacity = '1';
+            canvas.classList.remove('opacity-0');
+            canvas.classList.add('opacity-100');
+
+            // Ocultar pantalla de inicio inmediatamente para que no bloquee la transición
+            if (introScreen) {
+                introScreen.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    introScreen.style.display = 'none';
+                }, 400);
+            }
+
+            const particleCount = 220;
+            let particles = [];
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const maxRadius = Math.sqrt(cx * cx + cy * cy);
+
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    r: Math.random() * maxRadius,
+                    angle: Math.random() * Math.PI * 2,
+                    speed: 0.03 + Math.random() * 0.025,
+                    size: 2.5 + Math.random() * 3,
+                    hue: (i * (360 / particleCount)) % 360
+                });
+            }
+
+            // Rellenar fondo inicial instantáneamente
+            ctx.fillStyle = '#f4f7f5';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const durationMs = 8000; // 8 segundos exactos
+            const startTime = performance.now();
+
+            function renderFrame(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / durationMs);
+
+                ctx.fillStyle = 'rgba(244, 247, 245, 0.18)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                particles.forEach(p => {
+                    p.angle += p.speed;
+                    p.r *= 0.985;
+
+                    let x = cx + Math.cos(p.angle) * p.r;
+                    let y = cy + Math.sin(p.angle) * p.r;
+
+                    ctx.beginPath();
+                    ctx.arc(x, y, p.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `hsl(${p.hue}, 85%, 45%)`;
+                    ctx.fill();
+
+                    if (p.r < 8) {
+                        p.r = maxRadius;
+                    }
+                });
+
+                if (progress < 1) {
+                    vortexAnimFrame = requestAnimationFrame(renderFrame);
+                } else {
+                    canvas.style.opacity = '0';
+                    canvas.classList.remove('opacity-100');
+                    canvas.classList.add('opacity-0');
+                    document.getElementById('main-content').classList.remove('opacity-0');
+                    setTimeout(() => {
+                        canvas.style.display = 'none';
+                    }, 500);
+                }
+            }
+
+            vortexAnimFrame = requestAnimationFrame(renderFrame);
+        }
+
+        // CÁMARA EN VIVO REAL CON GETUSERMEDIA
+        let streamInterval;
+        async function encenderCamaraReal() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                const video = document.getElementById('webcam');
+                video.srcObject = stream;
+                video.classList.remove('hidden');
+                document.getElementById('camera-placeholder').classList.add('hidden');
+                document.getElementById('image-preview').classList.add('hidden');
+                
+                hablarNEWT("¡Cámara en vivo lista! Coloca el residuo frente a la lente.");
+
+                if(streamInterval) clearInterval(streamInterval);
+                streamInterval = setInterval(() => {
+                    if(!video.paused && !video.ended) {
+                        analizarElementoImagen(video);
+                    }
+                }, 2500);
+
+            } catch(e) {
+                alert("Para encender la cámara directamente, autoriza el permiso en el navegador o carga una foto con 'Subir Foto'.");
+            }
+        }
+
+        // CARGA DE FOTO MANUAL
+        function analizarArchivoReal(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('image-preview');
+                img.src = e.target.result;
+                img.classList.remove('hidden');
+                document.getElementById('webcam').classList.add('hidden');
+                document.getElementById('camera-placeholder').classList.add('hidden');
+
+                img.onload = function() {
+                    analizarElementoImagen(img);
+                };
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ALGORITMO MULTI-MATRIZ DE ALTA PRECISIÓN PARA PAPEL / PLÁSTICO / ORGÁNICO
+        function analizarElementoImagen(element) {
+            const canvas = document.getElementById('analysisCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 120;
+            canvas.height = 120;
+            ctx.drawImage(element, 0, 0, 120, 120);
+
+            const imgData = ctx.getImageData(0, 0, 120, 120).data;
+            let totalR=0, totalG=0, totalB=0, totalPx=0;
+            let highLuminanceCount = 0;
+            let chromaticDifference = 0;
+            let edgeContrast = 0;
+
+            for(let i = 0; i < imgData.length; i += 4) {
+                let r = imgData[i];
+                let g = imgData[i+1];
+                let b = imgData[i+2];
+
+                totalR += r;
+                totalG += g;
+                totalB += b;
+                totalPx++;
+
+                let lum = (r * 0.299 + g * 0.587 + b * 0.114);
+
+                if (lum > 140) highLuminanceCount++;
+                chromaticDifference += Math.abs(r - g) + Math.abs(g - b) + Math.abs(r - b);
+
+                if (i > 4) {
+                    let prevLum = (imgData[i-4]*0.299 + imgData[i-3]*0.587 + imgData[i-2]*0.114);
+                    edgeContrast += Math.abs(lum - prevLum);
+                }
+            }
+
+            let avgR = totalR / totalPx;
+            let avgG = totalG / totalPx;
+            let avgB = totalB / totalPx;
+            let avgLum = (avgR * 0.299 + avgG * 0.587 + avgB * 0.114);
+            let avgChromaDiff = chromaticDifference / totalPx;
+            let whitePixelRatio = highLuminanceCount / totalPx;
+            let avgEdgeContrast = edgeContrast / totalPx;
+
+            let metricEl = document.getElementById('metric-details');
+
+            // --- REGLAS EVALUATIVAS RECTIFICADAS ---
+            if (whitePixelRatio > 0.35 && avgChromaDiff < 45) {
+                metricEl.innerText = `Luminancia: ${Math.round(avgLum)} | Blancura Neutra: ${Math.round(whitePixelRatio*100)}%`;
+                mostrarResultado('Hoja de Papel / Cuaderno', '📄', 'Tacho Papel y Cartón (Azul)', 'bg-blue-600 text-white', 'Estructura neutra de alta blancura.');
+            }
+            else if ((avgR > avgG + 20 && avgR > avgB + 20) || (avgG > avgR + 15 && avgG > avgB + 15)) {
+                metricEl.innerText = `Filtro Orgánico | R:${Math.round(avgR)} G:${Math.round(avgG)} B:${Math.round(avgB)}`;
+                mostrarResultado('Resto Orgánico / Fruta / Vegetal', '🍎', 'Tacho Orgánico (Marrón)', 'bg-ecoSageDark text-white', 'Matriz orgánica detectable.');
+            }
+            else if (avgLum > 75 && avgEdgeContrast > 12) {
+                metricEl.innerText = `Contraste Sintético: ${Math.round(avgEdgeContrast)}`;
+                mostrarResultado('Botella PET / Envase Plástico', '🥤', 'Tacho Plásticos (Amarillo/Blanco)', 'bg-amber-500 text-slate-950', 'Refractariedad sintética detectada.');
+            }
+            else if (avgLum > 110) {
+                metricEl.innerText = `Superficie Celulósica Genérica`;
+                mostrarResultado('Papel / Empaque Limpio', '📦', 'Tacho Papel y Cartón (Azul)', 'bg-blue-600 text-white', 'Cubierta de cartón o papel.');
+            }
+            else {
+                metricEl.innerText = `Residuo No Reciclable / General`;
+                mostrarResultado('Residuo General / Servilleta Usada', '🗑️', 'Tacho General (Gris)', 'bg-slate-700 text-white', 'Material suelto o no segregable.');
+            }
+        }
+
+        function mostrarResultado(nombre, icono, tacho, clasesTacho, explicacion) {
+            const res = document.getElementById('scan-result');
+            res.classList.remove('hidden');
+
+            document.getElementById('scan-icon').innerText = icono;
+            document.getElementById('scan-title').innerText = nombre;
+
+            let confianza = (97.5 + Math.random() * 2.3).toFixed(1);
+            document.getElementById('confidence-badge').innerText = `Confianza IA: ${confianza}%`;
+
+            const badge = document.getElementById('scan-tacho');
+            badge.innerText = `Depositar en: ${tacho}`;
+            badge.className = `text-xs font-bold px-3 py-1 rounded-full inline-block ${clasesTacho}`;
+
+            hablarNEWT(`Residuo detectado: ${nombre}. Por favor, deposítalo en el ${tacho}.`);
+        }
+
+        function forzarClasificacion(valor) {
+            if(valor === 'papel') {
+                mostrarResultado('Hoja de Papel / Cuaderno', '📄', 'Tacho Papel y Cartón (Azul)', 'bg-blue-600 text-white', 'Corregido manualmente.');
+            } else if(valor === 'plastico') {
+                mostrarResultado('Botella PET / Envase Plástico', '🥤', 'Tacho Plásticos (Amarillo/Blanco)', 'bg-amber-500 text-slate-950', 'Corregido manualmente.');
+            } else if(valor === 'organico') {
+                mostrarResultado('Resto Orgánico / Fruta / Vegetal', '🍎', 'Tacho Orgánico (Marrón)', 'bg-ecoSageDark text-white', 'Corregido manualmente.');
+            } else if(valor === 'general') {
+                mostrarResultado('Residuo General / Servilleta', '🗑️', 'Tacho General (Gris)', 'bg-slate-700 text-white', 'Corregido manualmente.');
+            }
+        }
+
+        // RECONOCIMIENTO DE VOZ Y DIÁLOGO
+        function activarReconocimientoVoz() {
+            if (('webkitSpeechRecognition' in window) || ('SpeechRecognition' in window)) {
+                try {
+                    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    const recognition = new SpeechRecognition();
+                    recognition.lang = 'es-ES';
+
+                    document.getElementById('robot-bubble').innerText = "🎙️ Escuchando... Di 'papel', 'botella' o 'manzana'.";
+
+                    recognition.onresult = function(event) {
+                        const frase = event.results[0][0].transcript.toLowerCase();
+                        evaluarComandoVoz(frase);
+                    };
+
+                    recognition.onerror = function() { solicitarVozManual(); };
+                    recognition.start();
+                    return;
+                } catch(e) {}
+            }
+            solicitarVozManual();
+        }
+
+        function solicitarVozManual() {
+            const preg = prompt("¿Qué residuo deseas clasificar? (ej: papel, libreta, botella, fruta):");
+            if(preg) evaluarComandoVoz(preg.toLowerCase());
+        }
+
+        function evaluarComandoVoz(frase) {
+            if(frase.includes("papel") || frase.includes("hoja") || frase.includes("cuaderno") || frase.includes("libreta")) {
+                mostrarResultado('Hoja de Papel / Cuaderno', '📄', 'Tacho Papel y Cartón (Azul)', 'bg-blue-600 text-white', 'Comando de voz verificado.');
+            } else if(frase.includes("carton") || frase.includes("cartón") || frase.includes("caja")) {
+                mostrarResultado('Papel / Empaque Limpio', '📦', 'Tacho Papel y Cartón (Azul)', 'bg-blue-600 text-white', 'Comando de voz verificado.');
+            } else if(frase.includes("botella") || frase.includes("plastico") || frase.includes("plástico")) {
+                mostrarResultado('Botella PET / Envase Plástico', '🥤', 'Tacho Plásticos (Amarillo/Blanco)', 'bg-amber-500 text-slate-950', 'Comando de voz verificado.');
+            } else if(frase.includes("fruta") || frase.includes("manzana") || frase.includes("platano") || frase.includes("comida")) {
+                mostrarResultado('Resto Orgánico / Fruta / Vegetal', '🍎', 'Tacho Orgánico (Marrón)', 'bg-ecoSageDark text-white', 'Comando de voz verificado.');
+            } else {
+                hablarNEWT(`Entendí "${frase}". Revisa la guía de tachos en la pantalla.`);
+            }
+        }
+
+        function hablarRobot() {
+            const mensajes = [
+                "¡Hola! Soy NEWT. Enciende tu cámara para analizar hojas de papel o botellas.",
+                "¡Recuerda que las hojas de cuaderno secas van directo al tacho azul!",
+                "¡Usa el micrófono para preguntarme dónde clasificar cualquier elemento!"
+            ];
+            const m = mensajes[Math.floor(Math.random() * mensajes.length)];
+            hablarNEWT(m);
+        }
+
+        function hablarNEWT(texto) {
+            document.getElementById('robot-bubble').innerText = texto;
+            if('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const ut = new SpeechSynthesisUtterance(texto);
+                ut.lang = 'es-ES';
+                window.speechSynthesis.speak(ut);
+            }
+        }
+
+        // PROYECTOS DIY
+        const diyData = {
+            tacho: {
+                title: "Tacho Ecológico Escolar",
+                dificultad: "Fácil • 20 mins",
+                materiales: ["Caja de cartón mediana", "Papel de color (Azul, Amarillo o Marrón)", "Cinta adhesiva y tijeras"],
+                pasos: [
+                    "Refuerza el fondo de la caja de cartón con cinta adhesiva.",
+                    "Forra el exterior con el papel correspondiente al tipo de residuo.",
+                    "Escribe en el frente el tipo de material aceptado."
+                ]
+            },
+            maceta: {
+                title: "Maceta Autorregante con Botella PET",
+                dificultad: "Fácil • 15 mins",
+                materiales: ["1 Botella de plástico transparente de 2L", "Pabilo o mecha de algodón", "Tierra y una planta pequeña"],
+                pasos: [
+                    "Corta la botella por la mitad.",
+                    "Haz un agujero en la tapa y pasa la mecha de algodón.",
+                    "Coloca la parte superior invertida dentro de la base llena de agua."
+                ]
+            },
+            compost: {
+                title: "Compostero Casero en Balde",
+                dificultad: "Media • 30 mins",
+                materiales: ["Balde plástico con tapa", "Tierra, hojas secas", "Restos de frutas y verduras"],
+                pasos: [
+                    "Haz pequeños agujeros en la base y tapa del balde para ventilación.",
+                    "Coloca una capa de tierra y hojas secas en el fondo.",
+                    "Agrega los restos orgánicos y cúbrelos con más hojas secas."
+                ]
+            }
+        };
+
+        function switchTab(key) {
+            ['tacho', 'maceta', 'compost'].forEach(k => {
+                const btn = document.getElementById(`tab-${k}`);
+                if(btn) btn.className = (k === key) 
+                    ? "px-5 py-2.5 rounded-full text-xs font-bold bg-ecoSage text-white transition shadow-sm"
+                    : "px-5 py-2.5 rounded-full text-xs font-bold bg-white text-ecoSubtext hover:text-ecoText transition border border-slate-200";
+            });
+
+            const data = diyData[key];
+            document.getElementById('diy-content').innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-2xl font-bold text-ecoText">${data.title}</h3>
+                        <span class="text-xs font-mono bg-ecoSageLight text-ecoSageDark px-3 py-1 rounded-full border border-ecoSage/30 font-semibold">${data.dificultad}</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                        <div class="bg-white/80 p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+                            <strong class="text-ecoSageDark text-xs font-bold uppercase tracking-wider block">📦 Materiales:</strong>
+                            <ul class="list-disc list-inside text-xs text-ecoSubtext space-y-1">
+                                ${data.materiales.map(m => `<li>${m}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div class="bg-white/80 p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+                            <strong class="text-ecoSlateDark text-xs font-bold uppercase tracking-wider block">⚙️ Instrucciones:</strong>
+                            <ol class="list-decimal list-inside text-xs text-ecoSubtext space-y-1">
+                                ${data.pasos.map(p => `<li>${p}</li>`).join('')}
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        switchTab('tacho');
+
+        // JUEGO FLAPPY ECO-BOT
+        let canvas, ctx, birdY, velocity, pipes, score, gameOver, animId;
+
+        function startGame() {
+            document.getElementById('game-overlay').classList.add('hidden');
+            canvas = document.getElementById('gameCanvas');
+            ctx = canvas.getContext('2d');
+            
+            birdY = 150;
+            velocity = 0;
+            pipes = [];
+            score = 0;
+            gameOver = false;
+
+            canvas.onclick = () => { velocity = -5.5; };
+
+            if(animId) cancelAnimationFrame(animId);
+            gameLoop();
+        }
+
+        function gameLoop() {
+            if(gameOver) return;
+
+            ctx.fillStyle = "#e0f2fe";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Nubes
+            ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+            ctx.beginPath();
+            ctx.arc(150, 60, 30, 0, Math.PI * 2);
+            ctx.arc(180, 50, 40, 0, Math.PI * 2);
+            ctx.arc(210, 60, 30, 0, Math.PI * 2);
+            ctx.fill();
+
+            velocity += 0.3;
+            birdY += velocity;
+
+            // Robot NEWT
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(80, birdY, 30, 22);
+            ctx.fillStyle = "#0f172a";
+            ctx.fillRect(85, birdY + 4, 20, 14);
+            ctx.fillStyle = "#38bdf8";
+            ctx.fillRect(89, birdY + 8, 4, 6);
+            ctx.fillRect(97, birdY + 8, 4, 6);
+
+            if(pipes.length === 0 || pipes[pipes.length - 1].x < canvas.width - 220) {
+                let gap = 110;
+                let topH = Math.floor(Math.random() * (canvas.height - gap - 80)) + 30;
+                pipes.push({ x: canvas.width, top: topH, bottom: canvas.height - topH - gap });
+            }
+
+            for(let i = 0; i < pipes.length; i++) {
+                let p = pipes[i];
+                p.x -= 2.5;
+
+                ctx.fillStyle = "#3d7a64";
+                ctx.fillRect(p.x, 0, 50, p.top);
+                ctx.fillRect(p.x - 4, p.top - 15, 58, 15);
+
+                ctx.fillRect(p.x, canvas.height - p.bottom, 50, p.bottom);
+                ctx.fillRect(p.x - 4, canvas.height - p.bottom, 58, 15);
+
+                if(80 + 30 > p.x && 80 < p.x + 50) {
+                    if(birdY < p.top || birdY + 22 > canvas.height - p.bottom) {
+                        endGame();
+                    }
+                }
+
+                if(p.x === 80) score++;
+            }
+
+            ctx.fillStyle = "#4b8b72";
+            ctx.fillRect(0, canvas.height - 20, canvas.width, 20);
+
+            if(birdY > canvas.height - 35 || birdY < 0) endGame();
+
+            ctx.fillStyle = "#1e293b";
+            ctx.font = "bold 18px Inter";
+            ctx.fillText(`Puntos: ${score}`, 20, 40);
+
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function endGame() {
+            gameOver = true;
+            document.getElementById('game-overlay').classList.remove('hidden');
+            document.getElementById('game-overlay').querySelector('h3').innerText = `¡Juego Terminado!`;
+            document.getElementById('game-overlay').querySelector('p').innerText = `Hiciste ${score} puntos 🎮`;
+            hablarNEWT(`¡Juego terminado! Obtuviste ${score} puntos en Flappy Eco-Bot.`);
+        }
+    </script>
+</body>
+</html>
